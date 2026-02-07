@@ -80,7 +80,7 @@ WebSocket:
 ```yaml
 DataBase:
   Type: "postgres"              # Тип БД: "postgres" или "mssql"
-  Host: "pc7822"                # Хост БД
+  Host: ""                # Хост БД
   Port: 5432                    # Порт БД
   DBName: "gate_ws"             # Название БД
   Credintials:
