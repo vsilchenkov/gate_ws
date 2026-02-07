@@ -1,0 +1,381 @@
+basePath: /
+definitions:
+  handler.ChangePasswordInput:
+    properties:
+      new_password:
+        type: string
+      username:
+        type: string
+    required:
+    - new_password
+    - username
+    type: object
+  handler.CreateUserInput:
+    properties:
+      password:
+        type: string
+      role:
+        enum:
+        - admin
+        - user
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - role
+    - username
+    type: object
+  handler.errorResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  handler.getCacheRequest:
+    properties:
+      key:
+        type: string
+    required:
+    - key
+    type: object
+  handler.getCacheResponse:
+    properties:
+      data:
+        type: string
+    type: object
+  handler.setCacheRequest:
+    properties:
+      data:
+        type: string
+      expire:
+        description: Cache expiration time in seconds
+        type: integer
+      key:
+        type: string
+    required:
+    - data
+    - key
+    type: object
+  models.AuthToken:
+    properties:
+      token:
+        type: string
+    type: object
+  models.Branche:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    required:
+    - id
+    type: object
+  models.City:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    required:
+    - id
+    type: object
+  models.Device:
+    properties:
+      branche:
+        $ref: '#/definitions/models.Branche'
+      city:
+        $ref: '#/definitions/models.City'
+      date:
+        type: string
+      employee:
+        $ref: '#/definitions/models.Employee'
+      id:
+        type: string
+    required:
+    - branche
+    - city
+    - employee
+    - id
+    type: object
+  models.Employee:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    required:
+    - id
+    type: object
+  models.Msg:
+    properties:
+      date:
+        type: string
+      message:
+        type: string
+      recipients:
+        $ref: '#/definitions/models.RecipientsMsg'
+    required:
+    - message
+    type: object
+  models.RecipientsMsg:
+    properties:
+      branches:
+        items:
+          $ref: '#/definitions/models.Branche'
+        type: array
+      citys:
+        items:
+          $ref: '#/definitions/models.City'
+        type: array
+      devices:
+        items:
+          $ref: '#/definitions/models.deviceMsg'
+        type: array
+      employees:
+        items:
+          $ref: '#/definitions/models.Employee'
+        type: array
+    type: object
+  models.deviceMsg:
+    properties:
+      id:
+        type: string
+    required:
+    - id
+    type: object
+host: localhost:8090
+info:
+  contact: {}
+  description: Basic authentication (username:password)
+  title: Gate WS
+  version: "1.0"
+paths:
+  /api/gate/sendMessage:
+    post:
+      consumes:
+      - application/json
+      description: Sending message
+      operationId: sendMessage
+      parameters:
+      - description: Message
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/models.Msg'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
+      security:
+      - BasicAuth: []
+      summary: Send message
+      tags:
+      - Gate
+  /api/users/changeUserPassword:
+    post:
+      consumes:
+      - application/json
+      description: Changing user password
+      operationId: changeUserPassword
+      parameters:
+      - description: Input
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/handler.ChangePasswordInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
+      security:
+      - BasicAuth: []
+      summary: Change user password
+      tags:
+      - Users
+  /api/users/createUser:
+    post:
+      consumes:
+      - application/json
+      description: Creating a new user
+      operationId: createUser
+      parameters:
+      - description: User
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateUserInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
+      security:
+      - BasicAuth: []
+      summary: Create user
+      tags:
+      - Users
+  /ws/api/getCache:
+    post:
+      consumes:
+      - application/json
+      description: Get value from cache
+      operationId: getCache
+      parameters:
+      - description: Cache request
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/handler.getCacheRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.getCacheResponse'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get cache
+      tags:
+      - WS-API
+  /ws/api/setCache:
+    post:
+      consumes:
+      - application/json
+      description: Set value in cache
+      operationId: setCache
+      parameters:
+      - description: Cache request
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/handler.setCacheRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
+      security:
+      - BearerAuth: []
+      summary: Set cache, duration in seconds
+      tags:
+      - WS-API
+  /ws/auth:
+    post:
+      consumes:
+      - application/json
+      description: Authorization device
+      operationId: authorization
+      parameters:
+      - description: Device
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/models.Device'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.AuthToken'
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
+      security:
+      - BasicAuth: []
+      summary: Authorization
+      tags:
+      - WS
+  /ws/conn:
+    get:
+      consumes:
+      - application/json
+      description: Establish WS connection with Bearer auth
+      operationId: wsConnection
+      produces:
+      - application/json
+      responses:
+        "401":
+          description: Missing or invalid token
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
+      security:
+      - BearerAuth: []
+      summary: WebSocket connection
+      tags:
+      - WS
+  /ws/ping:
+    get:
+      description: Ping endpoint for WS
+      operationId: ping
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        default:
+          description: ""
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
+      summary: Ping
+      tags:
+      - WS
+securityDefinitions:
+  BasicAuth:
+    type: basic
+  BearerAuth:
+    description: Bearer {token}
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
